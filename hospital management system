@@ -1,0 +1,211 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Patient {
+    int id;
+    char name[50];
+    int age;
+    char disease[100];
+    struct Patient* next;
+} Patient;
+
+Patient* head = NULL;
+
+Patient* createPatient(int id, char name[], int age, char disease[]) {
+    Patient* newP = (Patient*)malloc(sizeof(Patient));
+    newP->id = id;
+    strcpy(newP->name, name);
+    newP->age = age;
+    strcpy(newP->disease, disease);
+    newP->next = NULL;
+    return newP;
+}
+
+void addPatient() {
+    int id, age;
+    char name[50], disease[100];
+
+    printf("\nEnter Patient ID: ");
+    scanf("%d", &id);
+    printf("Enter Name: ");
+    scanf("%s", name);
+    printf("Enter Age: ");
+    scanf("%d", &age);
+    printf("Enter Disease: ");
+    scanf("%s", disease);
+
+    Patient* newP = createPatient(id, name, age, disease);
+
+    if (head == NULL) {
+        head = newP;
+    } else {
+        Patient* temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+        temp->next = newP;
+    }
+
+    printf("\nPatient added successfully!\n");
+}
+
+void displayPatients() {
+    if (head == NULL) {
+        printf("\nNo patients found.\n");
+        return;
+    }
+
+    Patient* temp = head;
+    printf("\n---- Patient Records ----\n");
+    while (temp != NULL) {
+        printf("ID: %d | Name: %s | Age: %d | Disease: %s\n",
+               temp->id, temp->name, temp->age, temp->disease);
+        temp = temp->next;
+    }
+}
+
+void searchPatient() {
+    int id;
+    printf("\nEnter ID to search: ");
+    scanf("%d", &id);
+
+    Patient* temp = head;
+    while (temp != NULL) {
+        if (temp->id == id) {
+            printf("\nPatient Found:\nID: %d | Name: %s | Age: %d | Disease: %s\n",
+                   temp->id, temp->name, temp->age, temp->disease);
+            return;
+        }
+        temp = temp->next;
+    }
+    printf("\nPatient not found.\n");
+}
+
+void updatePatient() {
+    int id;
+    printf("\nEnter ID to update: ");
+    scanf("%d", &id);
+
+    Patient* temp = head;
+    while (temp != NULL) {
+        if (temp->id == id) {
+            printf("Enter new name: ");
+            scanf("%s", temp->name);
+            printf("Enter new age: ");
+            scanf("%d", &temp->age);
+            printf("Enter new disease: ");
+            scanf("%s", temp->disease);
+
+            printf("\nPatient updated successfully!\n");
+            return;
+        }
+        temp = temp->next;
+    }
+    printf("\nPatient not found.\n");
+}
+
+void deletePatient() {
+    int id;
+    printf("\nEnter ID to delete: ");
+    scanf("%d", &id);
+
+    Patient *temp = head, *prev = NULL;
+
+    if (temp != NULL && temp->id == id) {
+        head = temp->next;
+        free(temp);
+        printf("\nPatient deleted successfully!\n");
+        return;
+    }
+
+    while (temp != NULL && temp->id != id) {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL) {
+        printf("\nPatient not found.\n");
+        return;
+    }
+
+    prev->next = temp->next;
+    free(temp);
+    printf("\nPatient deleted successfully!\n");
+}
+
+void countPatients() {
+    int count = 0;
+    Patient* temp = head;
+    while (temp != NULL) {
+        count++;
+        temp = temp->next;
+    }
+    printf("\nTotal Patients: %d\n", count);
+}
+
+void sortByID() {
+    if (head == NULL) return;
+
+    Patient *i, *j;
+    int tempID, tempAge;
+    char tempName[50], tempDisease[100];
+
+    for (i = head; i != NULL; i = i->next) {
+        for (j = i->next; j != NULL; j = j->next) {
+            if (i->id > j->id) {
+
+                // Swap all fields
+                tempID = i->id;
+                i->id = j->id;
+                j->id = tempID;
+
+                strcpy(tempName, i->name);
+                strcpy(i->name, j->name);
+                strcpy(j->name, tempName);
+
+                tempAge = i->age;
+                i->age = j->age;
+                j->age = tempAge;
+
+                strcpy(tempDisease, i->disease);
+                strcpy(i->disease, j->disease);
+                strcpy(j->disease, tempDisease);
+            }
+        }
+    }
+
+    printf("\nPatients sorted by ID!\n");
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n======= Hospital Management System =======\n");
+        printf("1. Add Patient\n");
+        printf("2. Display Patients\n");
+        printf("3. Search Patient\n");
+        printf("4. Update Patient\n");
+        printf("5. Delete Patient\n");
+        printf("6. Count Patients\n");
+        printf("7. Sort Patients by ID\n");
+        printf("8. Exit\n");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+        case 1: addPatient(); break;
+        case 2: displayPatients(); break;
+        case 3: searchPatient(); break;
+        case 4: updatePatient(); break;
+        case 5: deletePatient(); break;
+        case 6: countPatients(); break;
+        case 7: sortByID(); break;
+        case 8: exit(0);
+        default: printf("\nInvalid Choice!\n");
+        }
+    }
+
+    return 0;
+}
